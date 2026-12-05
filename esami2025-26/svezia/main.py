@@ -1,33 +1,156 @@
-﻿# Write your solution here, DO NOT START A NEW PROJECT
-# ATTENTION: if you create a new project, your exam paper will not be collected
-#            and you will be obliged to come in the subsequent exam session
-#
-# ATTENTION: on Win 10 (Italian keyboard) characters like [ ] { } have to be
-#            created using ALTgr+è (e.g. for [ ) and NOT CTRL-ALT-è
-#
-# ATTENTION: on macOS you have to use CTRL-C and CTRL-V inside the virtual
-#            machine and NOT command-C command-V
-#
-# if your keyboard is broken you can do copy/paste also with mouse
-# and you can copy special characters like [ ] { } < > here
-#
-# Scrivete qui la vostra soluzione, NON CREATE UN NUOVO PROGETTO
-# ATTENZIONE: se create un nuovo progetto il vostro compito non sara'
-#             raccolto correttamente e dovrete tornare all'appello successivo
-#
-# ATTENZIONE: su Win 10 (tastiera italiana) i caratteri speciali (es. { ) vanno
-#             scritti ad esempio con ALTgr+è (caso di [ ) e NON CTRL-ALT-è
-#
-# ATTENZIONE: su macOS vanno usati CRTL-C e CTRL-V per il copia incolla
-#                       nella macchina virtuale e NON command-C command-V
-#
-# se la vostra tastiera è guasta potete fare copia/incolla anche con il mouse
-# e per i caratteri speciali potete copiare da questi caratteri  [  ]  {  }  <  >
-# print(string.punctuation)
-## ! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ ` { | } ~
+﻿# la funzione restituisce un dizionario le cui chiavi sono i nomi delle citta e i valori
+# associati alle chiavi sono la temperatura minima, la temperatura massima, l'umidita media e 
+# la velocita media del vento
+def leggi_file_sweden(file_sweden):
+    try:
+
+        # chiamo anche questa veriabile dizionario_svezia, come nel main perche tanto essendo una variabile
+        # locale non interfesrisce con il resto
+        dizionario_svezia = {}
+        counter = 1 
+
+        with open(file_sweden, "r", encoding="UTF-8") as infile:
+            next(infile)
+
+            for riga in infile:
+                riga = riga.strip()
+                campi = riga.split(",")
+
+                nome_citta = campi[0]
+                temperatura = float(campi[1])
+                umidita = float(campi[2])
+                velocita_vento = float(campi[3])
+
+                if nome_citta not in dizionario_svezia:
+                    dizionario_svezia[nome_citta] = [[temperatura], [temperatura], umidita, velocita_vento, counter]
+
+                else:
+                    dizionario_svezia[nome_citta][0].append(temperatura) 
+                    dizionario_svezia[nome_citta][1].append(temperatura) 
+                    dizionario_svezia[nome_citta][2] += umidita
+                    dizionario_svezia[nome_citta][3] += velocita_vento 
+                    dizionario_svezia[nome_citta][4] += 1 
+
+            for citta in dizionario_svezia:
+                dizionario_svezia[citta][0] = min(dizionario_svezia[citta][0])
+                dizionario_svezia[citta][1] = max(dizionario_svezia[citta][1])
+                dizionario_svezia[citta][2] = dizionario_svezia[citta][2] / dizionario_svezia[citta][4]
+                dizionario_svezia[citta][3] = dizionario_svezia[citta][3] / dizionario_svezia[citta][4]
+
+            return dizionario_svezia 
+   
+    except FileNotFoundError:
+        print("ERRORE!!! FILE NON TROVATO")
+        return
+
+def handle_ricerche(dizionario_dati_svezia, ricerche):
+
+    try:
+        with open(ricerche, "r", encoding="UTF-8") as infile:
+
+            dizionario_umidita = {}
+            dizionario_vento = {}
+            dizionario_temperatura = {}
+
+            for riga in infile:
+                riga = riga.strip()
+
+                if len(riga) == 1:
+                    if riga == 'U':
+                        print("Rilevazioni per umidità media:")
+
+                        for key in dizionario_dati_svezia:
+                            dizionario_umidita[key] = dizionario_dati_svezia[key][2]
+
+                        dizionario_umidita_ordinato = sorted(dizionario_umidita.items(), key=lambda item: item[0])
+
+                        val_max = max(dizionario_umidita.values())
+                        
+                        for k in range(len(dizionario_umidita_ordinato)):
+                            n_asterischi = int((20 * dizionario_umidita_ordinato[k][1])/val_max)
+                            citta = dizionario_umidita_ordinato[k][0]
+                            umidita = dizionario_umidita_ordinato[k][1]
+
+                            print(f"{citta:<12} ({umidita:5.2f}): {'*'*n_asterischi}")
+
+                        print()
+
+                    
+                    elif riga == 'V':
+                        print("Rilevazioni per velocità media del vento:")
+
+                        # 4.26 : 20 = 3.45 : x --> (20*3.45)/4.26
+
+                        for key in dizionario_dati_svezia:
+                            dizionario_vento[key] = dizionario_dati_svezia[key][3]
+
+                        dizionario_vento_ordinato = sorted(dizionario_vento.items(), key=lambda item: item[0])
+
+                        val_max = max(dizionario_vento.values())
+                        
+                        for k in range(len(dizionario_vento_ordinato)):
+                            n_asterischi = int((20 * dizionario_vento_ordinato[k][1])/val_max)
+                            citta = dizionario_vento_ordinato[k][0]
+                            vento = dizionario_vento_ordinato[k][1]
+
+                            print(f"{citta:<12} ({vento:5.2f}): {'*'*n_asterischi}")
+
+                        print()
+
+                    elif riga == 'T':
+                        print("Rilevazioni per temperatura massima:")
+
+                        for key in dizionario_dati_svezia:
+                            dizionario_temperatura[key] = dizionario_dati_svezia[key][1]
+
+                        dizionario_temperatura_ordinato = sorted(dizionario_temperatura.items(), key=lambda item: item[0])
+
+                        val_max = max(dizionario_temperatura.values())
+                        
+                        for k in range(len(dizionario_temperatura_ordinato)):
+                            n_asterischi = int((20 * dizionario_temperatura_ordinato[k][1])/val_max)
+                            citta = dizionario_temperatura_ordinato[k][0]
+                            temperatura = dizionario_temperatura_ordinato[k][1]
+
+                            print(f"{citta:<12} ({temperatura:5.2f}): {'*'*n_asterischi}")
+
+                        print()
+
+                    else:
+                        print(f"La statistica {riga} non è disponibile.")
+
+                        print()
+
+                else:
+                    if riga in dizionario_dati_svezia:
+                        print(f"Rilevazioni meteorologiche ad {riga}:")
+                        print(f"- {'temperatura min':<15}: {dizionario_dati_svezia[riga][0]:5.2f}")
+                        print(f"- {'temperatura max':<15}: {dizionario_dati_svezia[riga][1]:5.2f}")
+                        print(f"- {'umidita':<15}: {dizionario_dati_svezia[riga][2]:5.2f}")
+                        print(f"- {'velocita vento':<15}: {dizionario_dati_svezia[riga][3]:5.2f}")
+
+                        print()
+
+                    else:
+                        print(f"Non sono disponibili rilevazioni meteorologiche a {riga}")
+
+                        print()
+
+    except FileNotFoundError:
+        print("ERRORE!!! FILE NON TROVATO")
+        return
 
 
-print(open('sweden.csv', 'r').read())
-print()
-print(open('ricerche.txt', 'r').read())
-print()
+def main():
+
+    dizionario_svezia = leggi_file_sweden("sweden.csv")
+    # chiave|nome_citta : valori|temp_min, temp_max, media_umidita, media_velocita_vento, counter
+    # {'Alafors': [-4.2376470478142005, 11.358571461268834, 78.1127279269001, 2.5789686686884203, 134], 
+    #  'Boden': [-19.055555555555557, 10.0, 93.67709850049773, 2.2586622623183246, 132], 
+    #  'Lidkoping': [-6.989999771118164, 12.452857153756279, 80.23112173474831, 4.259043726676269, 135], 
+    #  'Stockholm': [-9.819999694824219, 7.662222153610653, 80.21076146264495, 3.450173680594552, 130]}
+
+    if dizionario_svezia is not None:
+        handle_ricerche(dizionario_svezia, "ricerche.txt")
+
+main()
