@@ -36,9 +36,7 @@ Scrivere un programma Python che:
     1025
     #Sensore Wn45 Pressione
     99
-    10
-    105
-
+    100
 
 #### Output
 
